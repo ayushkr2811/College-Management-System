@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "students",
     "departments",
     "faculty",
+    "academics",
 ]
 
 
