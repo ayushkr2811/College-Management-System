@@ -114,3 +114,59 @@ class Subject(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.code})"
+
+
+class StudentSubjectEnrollment(models.Model):
+
+    class EnrollmentStatus(models.TextChoices):
+        ENROLLED = 'ENROLLED', 'Enrolled'
+        COMPLETED = 'COMPLETED', 'Completed'
+        WITHDRAWN = 'WITHDRAWN', 'Withdrawn'
+
+    student = models.ForeignKey(
+        'students.Student',
+        on_delete=models.PROTECT,
+        related_name='subject_enrollments'
+    )
+
+    subject = models.ForeignKey(
+        Subject,
+        on_delete=models.PROTECT,
+        related_name='student_enrollments'
+    )
+
+    academic_year = models.CharField(max_length=9)
+
+    status = models.CharField(
+        max_length=10,
+        choices=EnrollmentStatus.choices,
+        default=EnrollmentStatus.ENROLLED
+    )
+
+    enrolled_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['student', 'subject', 'academic_year'],
+                name='unique_student_subject_academic_year'
+            )
+        ]
+
+    def clean(self):
+        super().clean()
+
+        if (
+            self.student_id
+            and self.subject_id
+            and self.student.course_id != self.subject.course_id
+        ):
+            raise ValidationError(
+                'Student and subject must belong to the same course.'
+            )
+
+    def __str__(self):
+        return (
+            f"{self.student.enrollment_number} - "
+            f"{self.subject.code} - {self.academic_year}"
+        )

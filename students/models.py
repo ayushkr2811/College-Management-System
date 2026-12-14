@@ -16,6 +16,11 @@ class Student(models.Model):
         on_delete=models.PROTECT,
         related_name='student_profile'
     )
+    course = models.ForeignKey(
+    'academics.Course',
+    on_delete=models.PROTECT,
+    related_name='students'
+    )
     department = models.ForeignKey(
     'departments.Department',
     on_delete=models.PROTECT,
